@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import { isColorAvailable } from "@/lib/store/color-availability";
+import { colorKeyFromName } from "@/lib/types/product";
 import { getDb } from "@/lib/db/db";
 import { calculateShipping } from "@/lib/store/shipping";
 
@@ -172,6 +174,7 @@ export const serverOrderRepository = {
       for (const item of cartItems) {
         const product = await tx.get<{
           id: string;
+          slug: string;
           price: number;
           currency: string;
           name_en: string;
@@ -192,10 +195,19 @@ export const serverOrderRepository = {
           throw new Error(`Insufficient stock for size ${item.size}. Only ${currentStock} available.`);
         }
 
-        const colorRow = await tx.get<{ name_en: string; name_ar: string }>(
-          "SELECT name_en, name_ar FROM product_colors WHERE product_id = ? LIMIT 1",
+        // Orders carry no color choice, so record the first colorway that is
+        // open for ordering. Refuse the line when every colorway is closed.
+        const colorRows = await tx.all<{ name_en: string; name_ar: string }>(
+          "SELECT name_en, name_ar FROM product_colors WHERE product_id = ? ORDER BY id",
           [product.id]
         );
+        const colorRow =
+          colorRows.length === 0
+            ? undefined
+            : colorRows.find((c) => isColorAvailable(product.slug, colorKeyFromName(c.name_en)));
+        if (colorRows.length > 0 && !colorRow) {
+          throw new Error("Product is no longer available.");
+        }
 
         const lineTotal = product.price * item.quantity;
         subtotal += lineTotal;

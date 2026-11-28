@@ -6,6 +6,7 @@ import { useCart } from "@/components/cart/CartProvider";
 import { getFeaturedProduct } from "@/data/products";
 import { productService } from "@/lib/services/product-service";
 import { colorSelectionStore } from "@/lib/services/color-selection";
+import { isColorAvailable } from "@/lib/store/color-availability";
 import type { Product } from "@/lib/types/product";
 import { colorKeyFromName, isSizeAvailable, productDescription, productName } from "@/lib/types/product";
 import { Container } from "@/components/ui/Container";
@@ -64,6 +65,8 @@ export function PurchaseSection({ section, featuredProduct }: PurchaseSectionPro
   const selIdx = Math.min(selectedColorIdx, product.colors.length - 1);
   const color = product.colors[selIdx] ?? product.colors[0];
   const selectedColorKey = colorKeyFromName(color?.name?.en || "");
+  const colorOrderable = isColorAvailable(product.slug, selectedColorKey);
+  const colorSoldOutLabel = locale === "ar" ? "غير متاح" : "Out of Stock";
 
   // Color-tagged gallery: once any image carries a colorKey, the gallery
   // shows only the images for the selected color (plus untagged ones).
@@ -90,6 +93,7 @@ export function PurchaseSection({ section, featuredProduct }: PurchaseSectionPro
   };
 
   const handleAddToCart = () => {
+    if (!colorOrderable) return;
     if (!size) {
       setFeedback("error");
       return;
@@ -202,13 +206,15 @@ export function PurchaseSection({ section, featuredProduct }: PurchaseSectionPro
                   <span
                     className={[
                       styles.dot,
-                      product.available ? styles.dotAvailable : styles.dotUnavailable,
+                      product.available && colorOrderable ? styles.dotAvailable : styles.dotUnavailable,
                     ].join(" ")}
                     aria-hidden="true"
                   />
-                  {product.available
-                    ? t("sections.purchase.available")
-                    : t("sections.purchase.unavailable")}
+                  {!product.available
+                    ? t("sections.purchase.unavailable")
+                    : !colorOrderable
+                      ? colorSoldOutLabel
+                      : t("sections.purchase.available")}
                 </p>
 
                 <span className={styles.tagBadge}>
@@ -262,6 +268,11 @@ export function PurchaseSection({ section, featuredProduct }: PurchaseSectionPro
                     {color.name[locale]}
                   </span>
                 )}
+                {!colorOrderable ? (
+                  <p className={styles.colorSoldOut} role="status">
+                    {colorSoldOutLabel}
+                  </p>
+                ) : null}
               </div>
             </Reveal>
 
@@ -292,12 +303,14 @@ export function PurchaseSection({ section, featuredProduct }: PurchaseSectionPro
                 <Button
                   size="lg"
                   onClick={handleAddToCart}
-                  disabled={!product.available}
+                  disabled={!product.available || !colorOrderable}
                   className={[styles.mainBuyBtn, feedback === "added" ? styles.addedButton : ""].join(" ")}
                 >
-                  {feedback === "added"
-                    ? t("sections.purchase.added")
-                    : t("sections.purchase.addToCart")}
+                  {!colorOrderable
+                    ? colorSoldOutLabel
+                    : feedback === "added"
+                      ? t("sections.purchase.added")
+                      : t("sections.purchase.addToCart")}
                 </Button>
                 <span className={styles.feedback} aria-live="polite">
                   {feedbackMessage}
@@ -350,6 +363,7 @@ export function PurchaseSection({ section, featuredProduct }: PurchaseSectionPro
         onSelectSize={handleSelect}
         onAddToCart={handleAddToCart}
         isAdded={feedback === "added"}
+        colorUnavailable={!colorOrderable}
       />
     </section>
   );

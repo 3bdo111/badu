@@ -351,3 +351,18 @@
 .frame:hover img {
   transform: scale(1.03);
 }
+
+.colorSoldOut {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+:lang(ar) .colorSoldOut {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0.95rem;
+}
