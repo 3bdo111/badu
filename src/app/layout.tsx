@@ -92,10 +92,6 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     alternates: {
       canonical: siteUrl,
-      languages: {
-        en: siteUrl,
-        ar: siteUrl,
-      },
     },
     openGraph: {
       title: meta.title,
@@ -117,7 +113,6 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: meta.title,
       description: meta.description,
-      creator: SITE_CONFIG.twitterHandle,
       images: [getSiteUrl("/images/products/badu-hoodie/front-v6.jpg")],
     },
     icons: {
@@ -137,10 +132,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     "name": "BADU",
     "url": siteUrl,
     "logo": getSiteUrl("/images/products/badu-hoodie/front-v6.jpg"),
-    "sameAs": [
-      "https://instagram.com/badu.store",
-      "https://tiktok.com/@badu.store",
+    "sameAs": [SITE_CONFIG.instagram, SITE_CONFIG.tiktok],
+    "areaServed": [
+      { "@type": "Country", "name": "Egypt" },
+      { "@type": "City", "name": "Alexandria" },
     ],
+    "availableLanguage": ["en", "ar"],
   };
 
   const websiteSchema = {
@@ -148,6 +145,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     "@type": "WebSite",
     "name": "BADU Store",
     "url": siteUrl,
+    "inLanguage": ["en", "ar-EG"],
     "potentialAction": {
       "@type": "SearchAction",
       "target": `${siteUrl}/store?q={search_term_string}`,
