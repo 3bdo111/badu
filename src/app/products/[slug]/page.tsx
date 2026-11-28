@@ -118,7 +118,7 @@ export default async function ProductDetailPage({
     "offers": {
       "@type": "Offer",
       "url": productUrl,
-      "priceCurrency": product.currency || "USD",
+      "priceCurrency": product.currency || "EGP",
       "price": product.price,
       "priceValidUntil": "2027-12-31",
       "itemCondition": "https://schema.org/NewCondition",
@@ -129,12 +129,12 @@ export default async function ProductDetailPage({
         "@type": "Organization",
         "name": "BADU",
       },
+      "eligibleRegion": { "@type": "Country", "name": "EG" },
       "hasMerchantReturnPolicy": {
         "@type": "MerchantReturnPolicy",
         "applicableCountry": "EG",
         "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
         "merchantReturnDays": 14,
-        "returnMethod": "https://schema.org/ReturnByMail",
         "returnFees": "https://schema.org/FreeReturn",
       },
       "shippingDetails": {
@@ -142,7 +142,7 @@ export default async function ProductDetailPage({
         "shippingRate": {
           "@type": "MonetaryAmount",
           "value": "0",
-          "currency": product.currency || "USD",
+          "currency": product.currency || "EGP",
         },
         "shippingDestination": {
           "@type": "DefinedRegion",
@@ -150,12 +150,6 @@ export default async function ProductDetailPage({
         },
         "deliveryTime": {
           "@type": "ShippingDeliveryTime",
-          "handlingTime": {
-            "@type": "QuantitativeValue",
-            "minValue": 1,
-            "maxValue": 2,
-            "unitCode": "DAY",
-          },
           "transitTime": {
             "@type": "QuantitativeValue",
             "minValue": 2,
