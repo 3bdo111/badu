@@ -15,6 +15,7 @@ interface MobileStickyBuyBarProps {
   onSelectSize: (size: string) => void;
   onAddToCart: () => void;
   isAdded: boolean;
+  colorUnavailable?: boolean;
 }
 
 export function MobileStickyBuyBar({
@@ -23,6 +24,7 @@ export function MobileStickyBuyBar({
   onSelectSize,
   onAddToCart,
   isAdded,
+  colorUnavailable = false,
 }: MobileStickyBuyBarProps) {
   const { t, locale } = useI18n();
   const [visible, setVisible] = useState(false);
@@ -48,6 +50,7 @@ export function MobileStickyBuyBar({
   const primaryImage = product.images[0];
 
   const handleBuyClick = () => {
+    if (colorUnavailable) return;
     if (!selectedSize) {
       setSizePickerOpen((prev) => !prev);
     } else {
@@ -114,12 +117,17 @@ export function MobileStickyBuyBar({
         <button
           type="button"
           onClick={handleBuyClick}
+          disabled={colorUnavailable}
           className={[
             styles.ctaButton,
             isAdded ? styles.addedCta : "",
           ].join(" ")}
         >
-          {isAdded
+          {colorUnavailable
+            ? locale === "ar"
+              ? "غير متاح"
+              : "Out of Stock"
+            : isAdded
             ? t("sections.purchase.added")
             : selectedSize
             ? t("sections.purchase.addToCart")
