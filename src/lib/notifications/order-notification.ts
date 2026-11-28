@@ -44,10 +44,43 @@ export function buildOwnerOrderMessage(order: OrderRecord): string {
   return lines.filter(Boolean).join("\n");
 }
 
+/**
+ * Telegram: posts the order text to a private group through a bot.
+ * Needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Vercel. Never throws.
+ */
+export async function sendTelegramMessage(
+  text: string
+): Promise<{ sent: boolean; reason?: string }> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) {
+    return { sent: false, reason: "telegram_not_configured" };
+  }
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    });
+    if (!res.ok) {
+      console.error(`[order-notify] Telegram send failed (${res.status})`);
+      return { sent: false, reason: `telegram_http_${res.status}` };
+    }
+    return { sent: true };
+  } catch {
+    console.error("[order-notify] Telegram send threw");
+    return { sent: false, reason: "telegram_error" };
+  }
+}
+
 export async function notifyOwnerOfNewOrder(
   order: OrderRecord
 ): Promise<{ sent: boolean; reason?: string }> {
   const message = buildOwnerOrderMessage(order);
+  const telegram = await sendTelegramMessage(message);
+  if (telegram.sent) {
+    return { sent: true };
+  }
   const token = process.env.WHATSAPP_CLOUD_API_TOKEN;
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   const version = process.env.WHATSAPP_API_VERSION || "v21.0";
