@@ -3,7 +3,7 @@ import { verifyAdminSession } from "@/lib/auth/admin-auth";
 import { sendTelegramMessage } from "@/lib/notifications/order-notification";
 
 // Admin-only. Posts a clearly marked test message to the order-alert group.
-// Creates no order and touches no data.
+// Creates no order and touches no data. Used once to confirm the group receives alerts.
 export async function POST() {
   const admin = await verifyAdminSession();
   if (!admin) {
